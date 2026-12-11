@@ -1324,7 +1324,7 @@ html[data-sheet-open="true"] #kazeMascotRoot{opacity:0 !important;pointer-events
       hideDates: false,
       cloudUrl: 'https://script.google.com/macros/s/AKfycbw7HrxOmk8xPOS1LBHgYkhurveXlTCCwO4cwjx6dSYDCYKUCxVfN8IZOphjFE5rxLsgcw/exec',
       autoCloudSync: true,
-      lastUpdatedAt: Date.now()
+      lastUpdatedAt: 0
     };
 
     let isHydratingState = true;
@@ -2798,8 +2798,16 @@ html[data-sheet-open="true"] #kazeMascotRoot{opacity:0 !important;pointer-events
       if (typeof renderPersonaMottoFooter === 'function') renderPersonaMottoFooter(false);
     }
 
+    let _kazeLastResumePullAt = 0;
     document.addEventListener('visibilitychange', () => {
       if (typeof syncKazeAmbientMusic === 'function') syncKazeAmbientMusic();
+      if (!document.hidden && appState.autoCloudSync && appState.cloudUrl && typeof pullFromCloudSync === 'function') {
+        const now = Date.now();
+        if (now - _kazeLastResumePullAt > 10000) {
+          _kazeLastResumePullAt = now;
+          pullFromCloudSync(true, false);
+        }
+      }
     });
 
     function formatVND(amount) {
